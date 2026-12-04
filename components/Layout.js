@@ -5,15 +5,15 @@ import { Icon, Link, MODELS, MODEL_HINT, STAGE, day, useApi, useFilters } from '
 import Picker from './Picker.js';
 import ChatBot from './ChatBot.js';
 
-const NAV = [['/', 'Overview', 'home'], ['/attribution', 'Attribution', 'megaphone'], ['/landing-pages', 'Landing Pages', 'page'], ['/funnels', 'Funnels', 'funnel'], ['/experiments', 'Experiments', 'flask'], ['/users', 'Users', 'users'], ['/revenue', 'Revenue', 'rupee']];
+const NAV = [['/', 'Overview', 'home'], ['/attribution', 'Attribution', 'megaphone'], ['/landing-pages', 'Landing Pages', 'page'], ['/funnels', 'Funnels', 'funnel'], ['/boards', 'Funnel Boards', 'chart'], ['/experiments', 'Experiments', 'flask'], ['/users', 'Users', 'users'], ['/revenue', 'Revenue', 'rupee']];
 const FOOT = [['/data-health', 'Data Health', 'shield'], ['/help', 'Help', 'help']];
-const RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['month', 'This month']];
+const RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['90d', 'Last 3 months'], ['180d', 'Last 6 months'], ['month', 'This month']];
 
 const IST = 330 * 60e3; const DAY = 864e5;
 export const rangeText = (g) => {
   const today = Math.floor((Date.now() + IST) / DAY) * DAY - IST; const r = g.range || '30d';
   const d = new Date(today + IST);
-  const [a, b] = r === 'today' ? [today, today] : r === 'yesterday' ? [today - DAY, today - DAY] : r === '7d' ? [today - 6 * DAY, today] : r === 'month' ? [Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - IST, today] : r === 'custom' && g.from && g.to ? [Date.parse(`${g.from}T00:00:00+05:30`), Date.parse(`${g.to}T00:00:00+05:30`)] : [today - 29 * DAY, today];
+  const [a, b] = r === 'today' ? [today, today] : r === 'yesterday' ? [today - DAY, today - DAY] : r === '7d' ? [today - 6 * DAY, today] : r === '90d' ? [today - 89 * DAY, today] : r === '180d' ? [today - 179 * DAY, today] : r === 'month' ? [Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - IST, today] : r === 'custom' && g.from && g.to ? [Date.parse(`${g.from}T00:00:00+05:30`), Date.parse(`${g.to}T00:00:00+05:30`)] : [today - 29 * DAY, today];
   return a === b ? day(a) : `${day(a)} – ${day(b)}`;
 };
 
@@ -45,7 +45,8 @@ export function FilterBar({ f, dims = ['channel', 'source', 'medium', 'campaign'
   </div>;
 }
 
-export default function Layout({ title, sub, hello, children, after, alerts, filters = true, dims, hideScope, quiet }) {
+// subnav = { path, node }: shown in the sidebar right under that page's link (the funnel boards list)
+export default function Layout({ title, sub, hello, children, after, alerts, filters = true, dims, hideScope, quiet, subnav }) {
   const f = useFilters();
   const r = useRouter();
   const [open, setOpen] = useState(false);
@@ -61,7 +62,7 @@ export default function Layout({ title, sub, hello, children, after, alerts, fil
     <aside className={`side ${open ? 'open' : ''}`}><div className="side-in">
       <div className="side-top"><div className="brand"><div className="logos"><img src="/logos/zolvit.png" alt="Zolvit, formerly Vakilsearch" width="120" height="39" /></div><small>Attribution &amp;<br />Funnel Analytics</small></div>
         <button className="burger" onClick={() => setOpen(!open)} aria-expanded={open}>Menu</button></div>
-      <div className="navs" style={{ display: undefined }}><nav className="nav" aria-label="Main">{NAV.map(link)}</nav></div>
+      <div className="navs" style={{ display: undefined }}><nav className="nav" aria-label="Main">{NAV.map((n) => (subnav && n[0] === subnav.path ? [link(n), <div key="sub" className="subnav">{subnav.node}</div>] : link(n)))}</nav></div>
       <div className="quote">Every payment<br />has a first click.<br />Trace it here.</div>
       <div className="navs"><nav className="nav" aria-label="Support">{FOOT.map(link)}</nav></div>
     </div></aside>

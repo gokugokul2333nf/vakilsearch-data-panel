@@ -97,3 +97,27 @@ export function FunnelTable({ rows, onPick }) {
     <div className="lb">{r.label}{r.core === false && <small>optional stage</small>}</div><div className="tr"><i style={{ width: `${r.ofTop || 0}%` }} /></div>
     <div className="mt num"><b>{nf(r.users)}</b><span>{pc(r.ofTop)}</span><span>{r.fromPrev != null ? (r.drop ? `${pc(r.fromPrev)} of prev · −${nf(r.drop)} (${pc(r.dropPct)})` : `${pc(r.fromPrev)} of prev`) : ''}</span></div></div>)}</div>;
 }
+
+export const dur = (ms) => (ms == null ? '–' : ms < 60e3 ? `${Math.round(ms / 1e3)} s` : ms < 3600e3 ? `${Math.round(ms / 60e3)} min` : ms < 48 * 3600e3 ? `${+(ms / 3600e3).toFixed(1)} h` : `${+(ms / 864e5).toFixed(1)} days`);
+
+// Mixpanel-style funnel: bar height = share of step 1, the bubble = conversion from the previous step,
+// the shaded column behind a bar = where the previous step stood, so the drop is visible at a glance.
+export function FunnelBars({ steps, picked, onPick }) {
+  const tip = useTip();
+  return <div className="fb" style={{ '--n': steps.length }}>
+    <div className="fb-axis" aria-hidden="true">{[100, 75, 50, 25, 0].map((v) => <span key={v} style={{ bottom: `${v}%` }}>{v}%</span>)}</div>
+    <div className="fb-plot">
+      {[100, 75, 50, 25, 0].map((v) => <i key={v} className="fb-grid" style={{ bottom: `${v}%` }} />)}
+      {steps.map((s, i) => {
+        const h = s.ofFirst || 0; const prev = i ? steps[i - 1].ofFirst || 0 : 0;
+        const lines = [`${i + 1}. ${s.label}`, `${nf(s.users)} users · ${pc(s.ofFirst)} of step 1`, ...(i ? [`${pc(s.ofPrev)} of step ${i} · ${nf(s.drop)} dropped`, `Median time from step ${i}: ${dur(s.medianMs)}`] : []), 'Click to see these users'];
+        return <button key={i} className={`fb-col ${picked === i ? 'on' : ''}`} onClick={() => onPick?.(picked === i ? null : i)} aria-pressed={picked === i} aria-label={lines.slice(0, 3).join('. ')} {...tip(lines)}>
+          {i > 0 && <span className="fb-ghost" style={{ height: `${prev}%` }} />}
+          <span className="fb-bar" style={{ height: `${h}%` }} />
+          <span className="fb-bub num" style={{ bottom: `${h}%` }}><b>{pc(s.ofPrev)}</b>{nf(s.users)}</span>
+        </button>;
+      })}
+    </div>
+    <div className="fb-labels">{steps.map((s, i) => <div key={i} title={s.label}><em>{i + 1}</em><span>{s.label}</span></div>)}</div>
+  </div>;
+}

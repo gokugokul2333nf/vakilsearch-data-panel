@@ -50,5 +50,8 @@ node scripts/scenarios.mjs   # needs the dev server; walks real users for each Q
 - **Scope**: `https://qe*.vakilsearch.com / zolvit.com` by default; localhost and crawlers are off and can be switched on from the workspace menu.
 - **Time**: Asia/Kolkata.
 
+## Funnel boards (`/boards`)
+Mixpanel-style boards: one board per landing page, each with its own funnels. A step is any QE event, a page view, or one of the dashboard's stages (lead, onboarding, checkout, verified payment, experiment assignment), optionally limited to the board's page or payment service. Counting follows Mixpanel: unique people, step 1 in the range, each later step after the previous one within the conversion window (from step 1), and the attempt that got furthest. A new board starts with suggested funnels, including one per experiment variant seen on the page. Definitions are saved in `data/boards.json` (or `BOARDS_FILE`) on the dashboard server, never in Elasticsearch; a save based on an older version of a board is refused.
+
 ## How it stays fast
 Days are read once (trimmed `_source`) and kept as in-memory shards: closed days 1 hour, today 1 minute. All pages compute from the same in-memory journeys, so totals agree and every number drills down. User detail uses its own queries. Ranges are capped at 180 days. This suits QE volume (about 10k rows a month); production volume would need a transform or a warehouse table instead.
