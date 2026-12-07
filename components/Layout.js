@@ -5,7 +5,7 @@ import { Icon, Link, MODELS, MODEL_HINT, STAGE, day, useApi, useFilters } from '
 import Picker from './Picker.js';
 import ChatBot from './ChatBot.js';
 
-const NAV = [['/', 'Overview', 'home'], ['/attribution', 'Attribution', 'megaphone'], ['/landing-pages', 'Landing Pages', 'page'], ['/funnels', 'Funnels', 'funnel'], ['/boards', 'Funnel Boards', 'chart'], ['/experiments', 'Experiments', 'flask'], ['/users', 'Users', 'users'], ['/revenue', 'Revenue', 'rupee']];
+const NAV = [['/', 'Overview', 'home'], ['/attribution', 'Attribution', 'megaphone'], ['/landing-pages', 'Landing Pages', 'page'], ['/funnels', 'Funnels', 'funnel'], ['/experiments', 'Experiments', 'flask'], ['/users', 'Users', 'users'], ['/revenue', 'Revenue', 'rupee']];
 const FOOT = [['/data-health', 'Data Health', 'shield'], ['/help', 'Help', 'help']];
 const RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['90d', 'Last 3 months'], ['180d', 'Last 6 months'], ['month', 'This month']];
 
@@ -45,7 +45,7 @@ export function FilterBar({ f, dims = ['channel', 'source', 'medium', 'campaign'
   </div>;
 }
 
-// subnav = { path, node }: shown in the sidebar right under that page's link (the funnel boards list)
+// subnav = { path, node }: shown in the sidebar right under that page's link
 export default function Layout({ title, sub, hello, children, after, alerts, filters = true, dims, hideScope, quiet, subnav }) {
   const f = useFilters();
   const r = useRouter();
